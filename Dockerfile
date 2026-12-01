@@ -1,4 +1,4 @@
-FROM ghcr.io/stefan-hoeck/idris2-pack:nightly-261112-resolute AS builder
+FROM ghcr.io/stefan-hoeck/idris2-pack:nightly-261130-resolute AS builder
 
 # Install the libraries used by the test runner.
 # Remove the idris2 compiler-as-a-library package
