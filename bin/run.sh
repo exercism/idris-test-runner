@@ -32,9 +32,18 @@ mkdir -p "${output_dir}"
 echo "${slug}: testing..."
 
 # Each pack command spends over a second loading its package collection before
-# it starts idris2. bin/idris2-env.sh sets the paths pack would pass to idris2,
-# so the runner calls idris2 and the test executable directly.
-. /opt/test-runner/bin/idris2-env.sh
+# it starts idris2. So the runner sets the paths pack would pass to idris2, and
+# then calls idris2 and the test executable directly. Pack names its install
+# folders after commit hashes, which change whenever the pack image is bumped,
+# so these globs find the folders instead of naming them.
+pack_install_dir=$(dirname "${PACK_STATE_DIR}"/install/*/idris2)
+idris2_prefix=$(echo "${pack_install_dir}"/idris2/idris2-*)
+
+export PATH="${pack_install_dir}/idris2/bin:${PATH}"
+export IDRIS2_LIBS="${idris2_prefix}/lib"
+export IDRIS2_DATA="${idris2_prefix}/support"
+export IDRIS2_PACKAGE_PATH="${idris2_prefix}$(printf ':%s' "${pack_install_dir}"/*/*/idris2-*)"
+
 package=$(cd "${solution_dir}"; basename *.ipkg .ipkg)
 
 # The test package depends on the solution's package. Linking the solution's
