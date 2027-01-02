@@ -60,7 +60,7 @@ build_output=$(cd "${work_dir}" && idris2 --build test-runner.ipkg 2>&1)
 if [ $? -ne 0 ]; then
   sanitized_build_output=$(printf '%s' "${build_output}" | sed '/^[0-9]*\/[0-9]*: Building /d')
 
-  jq -n --arg output "${sanitized_build_output}" '{version: 1, status: "error", message: $output}' > ${results_file}
+  jq -n --arg output "${sanitized_build_output}" '{features: {tests: []}, status: "error", message: $output}' > ${results_file}
   echo "${slug}: done"
   exit 0
 fi
@@ -71,7 +71,7 @@ test_output=$(cd "${solution_dir}"; "${work_dir}/build/exec/test-runner" 2>&1)
 # Write the results.json file based on the exit code of the command that was 
 # just executed that tested the implementation file
 if [ $? -eq 0 ]; then
-    jq -n '{version: 1, status: "pass"}' > ${results_file}
+    jq -n '{features: {tests: []}, status: "pass"}' > ${results_file}
 else
     # OPTIONAL: Sanitize the output
     # In some cases, the test output might be overly verbose, in which case stripping
@@ -84,7 +84,7 @@ else
     #      | GREP_COLOR='01;31' grep --color=always -E -e '^(ERROR:.*|.*failed)$|$' \
     #      | GREP_COLOR='01;32' grep --color=always -E -e '^.*passed$|$')
 
-    jq -n --arg output "${sanitized_test_output}" '{version: 1, status: "fail", message: $output}' > ${results_file}
+    jq -n --arg output "${sanitized_test_output}" '{features: {tests: []}, status: "fail", message: $output}' > ${results_file}
 fi
 
 echo "${slug}: done"

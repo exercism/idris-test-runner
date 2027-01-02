@@ -1,5 +1,7 @@
 {
-  "version": 1,
+  "features": {
+    "tests": []
+  },
   "status": "error",
   "message": "Error: Undefined name mod. \n\nHelloWorld:1:1--1:19\n 1 | mod ule HelloWorld\n     ^^^^^^^^^^^^^^^^^^\nDid you mean: Prelude.Num.mod?"
 }
